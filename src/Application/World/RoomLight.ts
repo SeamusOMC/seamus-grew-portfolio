@@ -9,6 +9,8 @@ const FADE_MS = 450;
 
 // The paper tag tied to the cord, in world units
 const TAG = { width: 190, height: 280, corner: 45, hole: 38 };
+// How much larger than that the tag is shown
+const TAG_SCALE = 1.7;
 // Handwriting font for the tag, with fallbacks until it has loaded
 const TAG_FONT = 'Caveat, "Segoe Script", "Ink Free", "Bradley Hand", cursive';
 
@@ -216,6 +218,7 @@ export default class RoomLight {
         const card = new THREE.Group();
         card.position.set(0, top - 26, 6);
         card.rotation.set(0, -0.14, 0.09);
+        card.scale.setScalar(TAG_SCALE);
 
         const outline = new THREE.Shape();
         outline.moveTo(-width / 2 + corner, 0);
@@ -364,8 +367,8 @@ export default class RoomLight {
      */
     createCordButton() {
         // Covers the cord, the toggle and the tag
-        const width = 320;
-        const height = LAMP.cordLength + 220 + TAG.height + 60;
+        const width = 400;
+        const height = LAMP.cordLength + 220 + TAG.height * TAG_SCALE + 60;
 
         const button = document.createElement('div');
         button.id = 'light-cord';
