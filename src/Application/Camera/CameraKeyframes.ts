@@ -109,16 +109,19 @@ export class DeskKeyframe extends CameraKeyframeInstance {
     }
 
     update() {
-        this.targetFoc.x +=
-            (this.mouse.x - this.sizes.width / 2 - this.targetFoc.x) * 0.05;
-        this.targetFoc.y +=
-            (-(this.mouse.y - this.sizes.height) - this.targetFoc.y) * 0.05;
+        // The view follows the mouse, unless the camera is locked
+        if (!this.application.camera.locked) {
+            this.targetFoc.x +=
+                (this.mouse.x - this.sizes.width / 2 - this.targetFoc.x) * 0.05;
+            this.targetFoc.y +=
+                (-(this.mouse.y - this.sizes.height) - this.targetFoc.y) * 0.05;
 
-        this.targetPos.x +=
-            (this.mouse.x - this.sizes.width / 2 - this.targetPos.x) * 0.025;
-        this.targetPos.y +=
-            (-(this.mouse.y - this.sizes.height * 2) - this.targetPos.y) *
-            0.025;
+            this.targetPos.x +=
+                (this.mouse.x - this.sizes.width / 2 - this.targetPos.x) * 0.025;
+            this.targetPos.y +=
+                (-(this.mouse.y - this.sizes.height * 2) - this.targetPos.y) *
+                0.025;
+        }
 
         const aspect = this.sizes.height / this.sizes.width;
         this.targetPos.z = this.origin.z + aspect * 3000 - 1800;

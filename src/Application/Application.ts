@@ -14,6 +14,7 @@ import sources from './sources';
 
 import Stats from 'stats.js';
 import Loading from './Utils/Loading';
+import setupShortcuts from './Utils/Shortcuts';
 
 import UI from './UI';
 
@@ -57,6 +58,7 @@ export default class Application {
         this.world = new World();
 
         this.ui = new UI();
+        setupShortcuts();
 
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.has('debug')) {

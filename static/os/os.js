@@ -530,5 +530,17 @@
         for (const type of ['keydown', 'keyup']) {
             document.addEventListener(type, (event) => send({ type, key: event.key }));
         }
+
+        // The room's shortcut keys (L for the lamp, P for the power button,
+        // Space to lock the camera) also work while the desktop has the focus,
+        // unless the key is being typed into a text field
+        document.addEventListener('keydown', (event) => {
+            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target.closest && target.closest('input, textarea, [contenteditable]')) return;
+            if (!['l', 'p', ' '].includes(event.key.toLowerCase())) return;
+            event.preventDefault();
+            send({ type: 'shortcut', key: event.key });
+        });
     }
 })();

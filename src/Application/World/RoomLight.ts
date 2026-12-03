@@ -63,12 +63,9 @@ export default class RoomLight {
             this.monitorOn = on;
         });
 
-        // L works the light switch. Keys typed into the desktop on the monitor
-        // are forwarded here too, and must not count.
-        document.addEventListener('keydown', (event) => {
-            if ((event as any).inComputer || event.repeat) return;
-            if (event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.key.toLowerCase() === 'l') this.toggle();
+        // L works the light switch
+        UIEventBus.on('shortcut', (key: string) => {
+            if (key === 'l') this.toggle();
         });
     }
 

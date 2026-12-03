@@ -38,6 +38,8 @@ export default class Camera extends EventEmitter {
     focalPoint: THREE.Vector3;
 
     freeCam: boolean;
+    // True while the camera is locked in place
+    locked: boolean;
     orbitControls: OrbitControls;
 
     currentKeyframe: CameraKey | undefined;
@@ -57,6 +59,7 @@ export default class Camera extends EventEmitter {
         this.focalPoint = new THREE.Vector3(0, 0, 0);
 
         this.freeCam = false;
+        this.locked = false;
 
         this.keyframes = {
             idle: new IdleKeyframe(),
@@ -135,8 +138,32 @@ export default class Camera extends EventEmitter {
         this.scene.add(this.instance);
     }
 
+    /**
+     * Locks the camera where it is, so that moving the mouse neither sways
+     * the desk view nor zooms in to or out of the monitor
+     */
+    setLocked(locked: boolean) {
+        this.locked = locked;
+        UIEventBus.dispatch('viewLock', locked);
+        if (locked || this.freeCam) return;
+
+        // On unlocking, catch up with wherever the mouse has been left
+        const atMonitor =
+            this.currentKeyframe === CameraKey.MONITOR ||
+            this.targetKeyframe === CameraKey.MONITOR;
+        const overScreen = this.application.mouse.inComputer;
+        if (overScreen && !atMonitor) this.trigger('enterMonitor');
+        else if (!overScreen && atMonitor) this.trigger('leftMonitor');
+    }
+
     setMonitorListeners() {
+        // Space locks and unlocks the camera
+        UIEventBus.on('shortcut', (key: string) => {
+            if (key === ' ') this.setLocked(!this.locked);
+        });
+
         this.on('enterMonitor', () => {
+            if (this.locked) return;
             this.transition(
                 CameraKey.MONITOR,
                 2000,
@@ -145,6 +172,7 @@ export default class Camera extends EventEmitter {
             UIEventBus.dispatch('enterMonitor', {});
         });
         this.on('leftMonitor', () => {
+            if (this.locked) return;
             this.transition(CameraKey.DESK);
             UIEventBus.dispatch('leftMonitor', {});
         });

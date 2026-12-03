@@ -358,11 +358,9 @@ export default class MonitorScreen extends EventEmitter {
         button.addEventListener('mousedown', () => {
             this.setPower(!this.poweredOn);
         });
-        // P presses the power button, unless it is a key typed into the desktop
-        document.addEventListener('keydown', (event) => {
-            if ((event as any).inComputer || event.repeat) return;
-            if (event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.key.toLowerCase() === 'p') this.setPower(!this.poweredOn);
+        // P presses the power button
+        UIEventBus.on('shortcut', (key: string) => {
+            if (key === 'p') this.setPower(!this.poweredOn);
         });
 
         // Bottom right of the chin, sitting on the front of the casing
