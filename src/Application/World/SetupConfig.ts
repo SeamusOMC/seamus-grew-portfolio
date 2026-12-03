@@ -10,16 +10,13 @@ import * as THREE from 'three';
 // Height of the desk surface. The baked decor (coffee mug) sits at this height.
 export const DESK_SURFACE_Y = -450;
 
-// The baked environment has its floor at this height...
 export const BAKED_FLOOR_Y = -2988;
-// ...and it is lowered to here so the desk stands at standing-desk height.
 export const FLOOR_Y = -4300;
 
-// What appears in the box that follows the mouse when it is over each object
 export const INFO = {
     farm: {
         title: 'Home in Armagh',
-        text: "Me and my twin brother at home in Armagh, the centre of the observable universe according to the local planetarium's measurements.",
+        text: "Me and my twin brother at home in Armagh, the centre of the observable universe according to the Armagh planetarium's measurements.",
     },
     graduation: {
         title: 'Graduation',
@@ -27,15 +24,15 @@ export const INFO = {
     },
     pc: {
         title: 'The PC',
-        text: "Built by me in a Corsair Crystal 680X. It's the 8th PC I've built.",
+        text: "My current PC, the 8th I built overall (For myself and others).",
     },
     pi: {
         title: 'Raspberry Pi',
-        text: "Always being tinkered with. It's currently running a Pi-hole on my home network, blocking ads for every device in the house.",
+        text: "A staple of constant tinkering. It's currently running a Pi-hole on my home network, blocking ads for every device in the house, as well as monitoring and vpn roles.",
     },
     mug: {
         title: 'Coach of the Year',
-        text: 'I coach youth football teams.',
+        text: 'I\'ve coach youth football teams. Such a joy',
     },
     medal: {
         title: 'Belfast City Marathon 2026',
