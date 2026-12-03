@@ -3,22 +3,21 @@ import { motion } from 'framer-motion';
 import UIEventBus from '../EventBus';
 
 /**
- * Hints for visitors once they have started exploring:
+ * Hints for visitors:
  *  - a bar of controls along the bottom of the screen
- *  - tips that are typed out now and then, each one skipped if the visitor has
- *    already done what it says
- *  - a strip along the top while they are sitting at the monitor, since the
- *    bottom of the screen is taken up by the monitor itself
+ *  - tips typed out now and then, each one skipped if the visitor has already
+ *    done what it says. They appear along the bottom, or along the top while
+ *    the visitor is sitting at the monitor, where the bottom of the screen is
+ *    taken up by the monitor itself.
+ *  - a tips box with everything in one place, opened with H or the ? button
  */
-
-// Where a tip is shown, which is also where the visitor has to be to see it
-type Place = 'room' | 'monitor';
 
 type Tip = {
     text: string;
     // A scene event that means the visitor has already done this
     doneOn?: string;
-    // About the desktop, so only shown while sitting at the monitor
+    // About the desktop, so only worth showing once the visitor has sat down
+    // at the monitor at least once
     needsMonitor?: boolean;
 };
 
@@ -57,28 +56,40 @@ const TIPS: Tip[] = [
     },
 ];
 
+// The tip that is shown first when the visitor first sits down at the monitor
+const LOCK_TIP = TIPS.findIndex((tip) => tip.doneOn === 'viewLock');
+
+// Every control, for the tips box
+const CONTROLS = [
+    { keys: 'Click', label: 'Move in / out' },
+    { keys: 'Hover monitor', label: 'Sit down' },
+    { keys: 'L', label: 'Lights' },
+    { keys: 'P', label: 'Monitor power' },
+    { keys: 'Space', label: 'Lock / unlock the view' },
+    { keys: 'H', label: 'This box' },
+];
+
 // Times in milliseconds
 const FIRST_TIP_DELAY = 14000;
 const TIP_DURATION = 9000;
 const TIP_GAP = 20000;
-// How soon after changing place the next tip for that place can appear
-const ROOM_TIP_DELAY = 6000;
-const MONITOR_TIP_DELAY = 2500;
+// How long after first sitting down at the monitor the lock tip appears
+const SIT_DOWN_TIP_DELAY = 2500;
 
 const Hints: React.FC = () => {
     const [started, setStarted] = useState(false);
     const [inMonitor, setInMonitor] = useState(false);
     const [seenMonitor, setSeenMonitor] = useState(false);
     const [locked, setLocked] = useState(false);
+    const [boxOpen, setBoxOpen] = useState(false);
     const [tip, setTip] = useState('');
     const [tipVisible, setTipVisible] = useState(false);
-    const [tipPlace, setTipPlace] = useState<Place>('room');
     const [wide, setWide] = useState(window.innerWidth >= 768);
 
     const done = useRef(new Set<string>());
-    const monitorRef = useRef(false);
-    // Lets the tip timer know when the visitor sits down or stands up
-    const relocate = useRef<() => void>(() => {});
+    const seenRef = useRef(false);
+    // Lets the tip timer know the visitor has sat down at the monitor
+    const sitDown = useRef<() => void>(() => {});
 
     useEffect(() => {
         const onResize = () => setWide(window.innerWidth >= 768);
@@ -91,17 +102,15 @@ const Hints: React.FC = () => {
         document.addEventListener('mousedown', onFirstClick);
 
         UIEventBus.on('enterMonitor', () => {
-            monitorRef.current = true;
             done.current.add('enterMonitor');
             setInMonitor(true);
             setSeenMonitor(true);
-            relocate.current();
+            if (!seenRef.current) {
+                seenRef.current = true;
+                sitDown.current();
+            }
         });
-        UIEventBus.on('leftMonitor', () => {
-            monitorRef.current = false;
-            setInMonitor(false);
-            relocate.current();
-        });
+        UIEventBus.on('leftMonitor', () => setInMonitor(false));
         UIEventBus.on('viewLock', (value: boolean) => {
             done.current.add('viewLock');
             setLocked(value);
@@ -109,6 +118,10 @@ const Hints: React.FC = () => {
         for (const event of ['darkMode', 'monitorPower', 'freeCamToggle']) {
             UIEventBus.on(event, () => done.current.add(event));
         }
+        UIEventBus.on('shortcut', (key: string) => {
+            if (key === 'h') setBoxOpen((open) => !open);
+            if (key === 'escape') setBoxOpen(false);
+        });
 
         return () => {
             window.removeEventListener('resize', onResize);
@@ -121,12 +134,11 @@ const Hints: React.FC = () => {
         if (!started) return;
         let timer = 0;
         let cancelled = false;
-        // The tip on screen right now, if any
-        let current: { index: number; place: Place } | undefined;
+        // True from when a tip starts typing until it has been put away
+        let busy = false;
+        // True if the visitor sat down while a tip was showing
+        let lockPending = false;
         const shown = new Set<number>();
-
-        const placeNow = (): Place => (monitorRef.current ? 'monitor' : 'room');
-        const placeOf = (t: Tip): Place => (t.needsMonitor ? 'monitor' : 'room');
 
         const wait = (ms: number, then: () => void) => {
             window.clearTimeout(timer);
@@ -134,74 +146,78 @@ const Hints: React.FC = () => {
         };
 
         const type = (index: number) => {
-            const t = TIPS[index];
-            current = { index, place: placeOf(t) };
-            setTipPlace(current.place);
+            const text = TIPS[index].text;
+            busy = true;
             setTip('');
             setTipVisible(true);
             let count = 0;
             const step = () => {
                 if (cancelled) return;
                 count++;
-                setTip(t.text.slice(0, count));
+                setTip(text.slice(0, count));
                 // The same keyboard click that types out "Click anywhere to begin"
                 if (count % 2 === 0) {
                     window.postMessage(
-                        { type: 'keydown', key: `_AUTO_${t.text[count - 1]}` },
+                        { type: 'keydown', key: `_AUTO_${text[count - 1]}` },
                         '*'
                     );
                 }
-                if (count < t.text.length) {
+                if (count < text.length) {
                     wait(28 + Math.random() * 30, step);
                 } else {
                     wait(TIP_DURATION, () => {
-                        current = undefined;
+                        busy = false;
                         setTipVisible(false);
-                        wait(TIP_GAP, next);
+                        // If the visitor sat down while that tip was showing,
+                        // the lock tip follows it soon rather than after a gap
+                        const soon = lockPending;
+                        lockPending = false;
+                        wait(soon ? SIT_DOWN_TIP_DELAY : TIP_GAP, () =>
+                            next(soon ? LOCK_TIP : undefined)
+                        );
                     });
                 }
             };
             step();
         };
 
-        const next = () => {
+        const next = (preferred?: number) => {
             if (cancelled) return;
-            const left = TIPS.map((t, index) => ({ t, index })).filter(
+            const remaining = TIPS.map((t, index) => ({ t, index })).filter(
                 ({ t, index }) =>
                     !shown.has(index) && !(t.doneOn && done.current.has(t.doneOn))
             );
-            if (left.length === 0) return;
-            // Only a tip for the place the visitor is in right now
-            const here = left.filter(({ t }) => placeOf(t) === placeNow());
-            if (here.length === 0) {
-                wait(4000, next);
+            if (remaining.length === 0) return;
+            const ready = remaining.filter(
+                ({ t }) => !t.needsMonitor || seenRef.current
+            );
+            // Tips about the desktop are waiting for the visitor to sit down
+            if (ready.length === 0) {
+                wait(4000, () => next());
                 return;
             }
-            shown.add(here[0].index);
-            type(here[0].index);
+            const pick = ready.find(({ index }) => index === preferred) || ready[0];
+            shown.add(pick.index);
+            type(pick.index);
         };
 
-        relocate.current = () => {
+        sitDown.current = () => {
             if (cancelled) return;
-            if (current) {
-                if (current.place === placeNow()) return;
-                // That tip was for the other place. Put it away and keep it
-                // for when the visitor is back.
-                shown.delete(current.index);
-                current = undefined;
-                setTipVisible(false);
+            if (busy) {
+                lockPending = true;
+                return;
             }
-            wait(placeNow() === 'monitor' ? MONITOR_TIP_DELAY : ROOM_TIP_DELAY, next);
+            wait(SIT_DOWN_TIP_DELAY, () => next(LOCK_TIP));
         };
 
-        timer = window.setTimeout(next, FIRST_TIP_DELAY);
+        timer = window.setTimeout(() => next(), FIRST_TIP_DELAY);
         return () => {
             cancelled = true;
             window.clearTimeout(timer);
         };
     }, [started]);
 
-    const controls = [
+    const barControls = [
         { keys: 'Click', label: 'Move in / out' },
         { keys: 'Hover monitor', label: 'Sit down' },
         { keys: 'L', label: 'Lights' },
@@ -210,6 +226,7 @@ const Hints: React.FC = () => {
         ...(seenMonitor
             ? [{ keys: 'Space', label: locked ? 'Unlock view' : 'Lock view' }]
             : []),
+        { keys: 'H', label: 'Tips' },
     ];
 
     const inRoom = started && !inMonitor;
@@ -224,7 +241,7 @@ const Hints: React.FC = () => {
                 style={styles.bottom}
             >
                 <motion.div
-                    animate={inRoom && tipVisible && tipPlace === 'room' ? 'visible' : 'hide'}
+                    animate={inRoom && tipVisible ? 'visible' : 'hide'}
                     variants={tipVars}
                     style={styles.tip}
                 >
@@ -234,7 +251,7 @@ const Hints: React.FC = () => {
                 </motion.div>
                 {wide && (
                     <div style={styles.bar}>
-                        {controls.map((control) => (
+                        {barControls.map((control) => (
                             <div key={control.keys} style={styles.control}>
                                 <span className="key-chip">{control.keys}</span>
                                 <span style={styles.text}>{control.label}</span>
@@ -257,7 +274,7 @@ const Hints: React.FC = () => {
                     </div>
                 )}
                 <motion.div
-                    animate={atMonitor && tipVisible && tipPlace === 'monitor' ? 'visible' : 'hide'}
+                    animate={atMonitor && tipVisible ? 'visible' : 'hide'}
                     variants={tipVars}
                     style={styles.smallTip}
                 >
@@ -265,6 +282,40 @@ const Hints: React.FC = () => {
                     <span style={styles.text}>{tip}</span>
                     <span className="blinking-cursor" style={styles.cursor} />
                 </motion.div>
+            </motion.div>
+
+            <motion.div
+                initial="hide"
+                animate={boxOpen ? 'visible' : 'hide'}
+                variants={boxVars}
+                style={styles.boxWrapper}
+            >
+                <div style={styles.box}>
+                    <div style={styles.boxTitle}>
+                        <span className="key-chip">TIPS &amp; CONTROLS</span>
+                    </div>
+                    {wide && (
+                        <div style={styles.boxControls}>
+                            {CONTROLS.map((control) => (
+                                <div key={control.keys} style={styles.control}>
+                                    <span className="key-chip">{control.keys}</span>
+                                    <span style={styles.text}>{control.label}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    <div style={styles.boxList}>
+                        {TIPS.map((t) => (
+                            <div key={t.text} style={styles.boxTip}>
+                                <span style={styles.text}>&gt;</span>
+                                <span style={styles.text}>{t.text}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <span style={styles.boxFooter}>
+                        {wide ? 'Press H or Esc to close' : 'Tap the ? to close'}
+                    </span>
+                </div>
             </motion.div>
         </>
     );
@@ -288,6 +339,21 @@ const vars = {
 const tipVars = {
     visible: { ...vars.visible, display: 'flex' },
     hide: { ...vars.hide, transitionEnd: { display: 'none' } },
+};
+
+const boxVars = {
+    visible: {
+        opacity: 1,
+        scale: 1,
+        display: 'flex',
+        transition: { duration: 0.2, ease: 'easeOut' },
+    },
+    hide: {
+        opacity: 0,
+        scale: 0.97,
+        transition: { duration: 0.2, ease: 'easeOut' },
+        transitionEnd: { display: 'none' },
+    },
 };
 
 const styles: StyleSheetCSS = {
@@ -359,6 +425,53 @@ const styles: StyleSheetCSS = {
         flex: 'none',
         alignSelf: 'flex-end',
         marginBottom: 6,
+    },
+    // The tips box, centred over everything
+    boxWrapper: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        display: 'none',
+        justifyContent: 'center',
+        alignItems: 'center',
+        pointerEvents: 'none',
+    },
+    box: {
+        background: 'black',
+        border: '4px solid #fff',
+        padding: '20px 28px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 16,
+        width: '90%',
+        maxWidth: 680,
+        maxHeight: '86%',
+        overflow: 'hidden',
+        boxSizing: 'border-box',
+    },
+    boxTitle: {
+        display: 'flex',
+    },
+    boxControls: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: '10px 24px',
+    },
+    boxList: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+    },
+    boxTip: {
+        display: 'flex',
+        gap: 10,
+    },
+    boxFooter: {
+        fontFamily: 'monospace',
+        fontSize: 13,
+        color: '#aaa',
     },
 };
 

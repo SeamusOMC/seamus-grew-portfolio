@@ -2,7 +2,7 @@
 
 My portfolio website: a 3D scene of my desk setup, with the portfolio itself running on the monitor.
 
-Things to try: hover the monitor to sit down at it, press its power button (or **P**), pull the lamp's cord (or press **L**), press **Space** to lock the camera in place, and open the `.env` file on the desktop.
+Things to try: hover the monitor to sit down at it, press its power button (or **P**), pull the lamp's cord (or press **L**), press **Space** to lock the camera in place, press **H** for the tips box, and open the `.env` file on the desktop.
 
 The controls are listed along the bottom of the screen, and tips are typed out after a while. Both live in `src/Application/UI/components/Hints.tsx`.
 

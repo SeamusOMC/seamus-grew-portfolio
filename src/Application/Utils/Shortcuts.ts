@@ -2,7 +2,8 @@ import UIEventBus from '../UI/EventBus';
 
 /**
  * Keyboard shortcuts for the room: L for the lamp, P for the monitor's power
- * button and Space to lock the camera in place.
+ * button, Space to lock the camera in place, and H (or Escape) for the tips
+ * box.
  *
  * A key can arrive two ways: typed on this page, or typed on the desktop on
  * the monitor, which is a separate page that passes shortcut keys on. Either
@@ -10,7 +11,7 @@ import UIEventBus from '../UI/EventBus';
  * to listen for its own key. Keys typed into a text field on the desktop are
  * never passed on, so typing in the Command Prompt does not trigger anything.
  */
-const KEYS = ['l', 'p', ' '];
+const KEYS = ['l', 'p', ' ', 'h', 'escape'];
 
 const announce = (key: string) => {
     const lower = key.toLowerCase();

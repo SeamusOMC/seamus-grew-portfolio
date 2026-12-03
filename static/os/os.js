@@ -46,6 +46,7 @@
         contact: '<rect x="4" y="10" width="40" height="28" rx="3" fill="#0078d7"/><path d="M5 12l19 15 19-15" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>',
         cv: '<path d="M10 4h20l10 10v27a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#fff" stroke="#b0b0b0"/><path d="M30 4v10h10z" fill="#dcdcdc"/><rect x="3" y="24" width="30" height="13" rx="2" fill="#d93025"/><text x="18" y="34.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#fff">PDF</text>',
         env: '<path d="M10 4h20l10 10v27a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#fff" stroke="#b0b0b0"/><path d="M30 4v10h10z" fill="#dcdcdc"/><circle cx="23.5" cy="29" r="6" fill="none" stroke="#5c6670" stroke-width="3.2"/><path d="M23.5 19.5v3.2M23.5 35.3v3.2M14 29h3.2M29.8 29H33M16.8 22.3l2.3 2.3M27.9 33.4l2.3 2.3M16.8 35.7l2.3-2.3M27.9 24.6l2.3-2.3" stroke="#5c6670" stroke-width="3.2" stroke-linecap="round"/>',
+        tips: '<path d="M24 5a13 13 0 0 0-7 24v5h14v-5a13 13 0 0 0-7-24z" fill="#ffd54a"/><rect x="17" y="36" width="14" height="4" rx="2" fill="#8a8a8a"/><rect x="19" y="41" width="10" height="3" rx="1.5" fill="#8a8a8a"/>',
         terminal: '<rect x="4" y="7" width="40" height="34" rx="2" fill="#0c0c0c" stroke="#8a8a8a"/><path d="M11 18l7 6-7 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 31h13" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
     };
 
@@ -205,6 +206,14 @@
             render: () => data.envFile.map((line) => esc(line)).join('\n'),
         },
         {
+            id: 'tips',
+            name: 'Tips',
+            // Opens the tips box in the room around the monitor, which only
+            // exists when this page is shown on it
+            action: () => window.parent.postMessage({ type: 'shortcut', key: 'h' }, '*'),
+            hidden: () => window.parent === window,
+        },
+        {
             id: 'terminal',
             name: 'Command Prompt',
             size: [860, 520],
@@ -260,6 +269,7 @@
     function openWindow(id) {
         const app = appById(id);
         if (!app) return;
+        if (app.action) return app.action();
         if (open[id]) return focusWindow(id);
 
         const bounds = desktop.getBoundingClientRect();
@@ -531,14 +541,14 @@
             document.addEventListener(type, (event) => send({ type, key: event.key }));
         }
 
-        // The room's shortcut keys (L for the lamp, P for the power button,
-        // Space to lock the camera) also work while the desktop has the focus,
-        // unless the key is being typed into a text field
+        // The room's shortcut keys (L, P, Space, H and Escape) also work while
+        // the desktop has the focus, unless the key is being typed into a text
+        // field
         document.addEventListener('keydown', (event) => {
             if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
             const target = event.target;
             if (target.closest && target.closest('input, textarea, [contenteditable]')) return;
-            if (!['l', 'p', ' '].includes(event.key.toLowerCase())) return;
+            if (!['l', 'p', ' ', 'h', 'escape'].includes(event.key.toLowerCase())) return;
             event.preventDefault();
             send({ type: 'shortcut', key: event.key });
         });
