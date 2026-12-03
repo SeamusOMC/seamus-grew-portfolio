@@ -50,6 +50,8 @@ export default class CoffeeSteam {
 
         this.model.mesh.position.copy(new THREE.Vector3(1670, 200, 900));
 
+        // Hovering looks straight through the steam
+        this.model.mesh.userData.noHit = true;
         this.scene.add(this.model.mesh);
     }
 

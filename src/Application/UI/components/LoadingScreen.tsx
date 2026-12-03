@@ -33,7 +33,8 @@ const LoadingScreen: React.FC<LoadingProps> = () => {
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.has('debug')) {
-            start();
+            // After the rest of the page has set itself up to hear about it
+            setTimeout(start, 0);
         } else if (!detectWebGLContext()) {
             setWebGLError(true);
         } else {

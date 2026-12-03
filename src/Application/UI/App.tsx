@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import LoadingScreen from './components/LoadingScreen';
 import HelpPrompt from './components/HelpPrompt';
 import Hints from './components/Hints';
+import InfoTooltip from './components/InfoTooltip';
 import InterfaceUI from './components/InterfaceUI';
 import eventBus from './EventBus';
 import './style.css';
@@ -20,6 +21,7 @@ const App = () => {
         <div id="ui-app">
             {!loading && <HelpPrompt />}
             {!loading && <Hints />}
+            {!loading && <InfoTooltip />}
             <LoadingScreen />
         </div>
     );

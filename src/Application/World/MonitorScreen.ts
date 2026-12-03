@@ -243,6 +243,8 @@ export default class MonitorScreen extends EventEmitter {
 
         // Create the GL plane mesh
         const mesh = new THREE.Mesh(geometry, material);
+        // Hovering looks straight through it
+        mesh.userData.noHit = true;
 
         // Copy the position, rotation and scale of the CSS plane to the GL plane
         mesh.position.copy(object.position);
@@ -270,6 +272,7 @@ export default class MonitorScreen extends EventEmitter {
         );
 
         const mesh = new THREE.Mesh(plane, material);
+        mesh.userData.noHit = true;
 
         mesh.position.copy(this.position);
         mesh.position.z += 3;
@@ -330,6 +333,7 @@ export default class MonitorScreen extends EventEmitter {
         );
         this.glare.position.copy(this.position);
         this.glare.position.z += 5;
+        this.glare.userData.noHit = true;
         this.glare.visible = false;
         this.scene.add(this.glare);
     }

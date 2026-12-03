@@ -6,6 +6,7 @@ import Environment from './Environment';
 import Decor from './Decor';
 import CoffeeSteam from './CoffeeSteam';
 import AudioManager from '../Audio/AudioManager';
+import HoverInfo from './HoverInfo';
 export default class World {
     application: Application;
     scene: THREE.Scene;
@@ -18,6 +19,7 @@ export default class World {
     monitorScreen: MonitorScreen;
     coffeeSteam: CoffeeSteam;
     audioManager: AudioManager;
+    hoverInfo: HoverInfo;
 
     constructor() {
         this.application = new Application();
@@ -32,6 +34,7 @@ export default class World {
             this.monitorScreen = new MonitorScreen();
             this.coffeeSteam = new CoffeeSteam();
             this.audioManager = new AudioManager();
+            this.hoverInfo = new HoverInfo();
         });
     }
 
@@ -41,5 +44,6 @@ export default class World {
         if (this.environment) this.environment.update();
         if (this.coffeeSteam) this.coffeeSteam.update();
         if (this.audioManager) this.audioManager.update();
+        if (this.hoverInfo) this.hoverInfo.update(this.application.time.delta);
     }
 }

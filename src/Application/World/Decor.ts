@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import Application from '../Application';
 import BakedModel from '../Utils/BakedModel';
 import Resources from '../Utils/Resources';
-import { BAKED_FLOOR_Y, FLOOR_Y } from './SetupConfig';
+import createMugDecal from './MugDecal';
+import { BAKED_FLOOR_Y, FLOOR_Y, INFO } from './SetupConfig';
 
 // The baked decor pieces that are used. The coffee mug sits on the desk and
 // the plant stands on the floor beside it.
@@ -13,6 +14,7 @@ export default class Decor {
     scene: THREE.Scene;
     resources: Resources;
     bakedModel: BakedModel;
+    mugDecal: THREE.Mesh;
 
     constructor() {
         this.application = new Application();
@@ -45,6 +47,13 @@ export default class Decor {
             plant.position.y += FLOOR_Y - BAKED_FLOOR_Y;
             plant.position.x += 500;
         }
+
+        // The mug has something to say, and a print on its side
+        const coffee = model.getObjectByName('coffee');
+        if (coffee) coffee.userData.info = INFO.mug;
+        this.mugDecal = createMugDecal();
+        this.mugDecal.userData.info = INFO.mug;
+        this.scene.add(this.mugDecal);
 
         this.scene.add(model);
     }

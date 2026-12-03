@@ -4,6 +4,7 @@ import Time from '../Utils/Time';
 import PixelDisplay from './PixelDisplay';
 import Chair from './Chair';
 import Tower from './Tower';
+import RaspberryPi from './RaspberryPi';
 import Medal from './Medal';
 import RetroKeyboard from './RetroKeyboard';
 import RetroMouse from './RetroMouse';
@@ -15,6 +16,7 @@ import {
     DESK,
     DESK_SURFACE_Y,
     DITOO,
+    INFO,
     FLOOR_Y,
     MONITOR,
     MAT,
@@ -37,6 +39,7 @@ export default class DeskSetup {
     group: THREE.Group;
     roomLight: RoomLight;
     tower: Tower;
+    pi: RaspberryPi;
     pixelDisplay: PixelDisplay;
 
     constructor() {
@@ -49,10 +52,16 @@ export default class DeskSetup {
         this.createDesk();
         this.createMonitor();
         this.tower = new Tower();
+        this.tower.group.userData.info = INFO.pc;
         this.group.add(this.tower.group);
+        this.pi = new RaspberryPi();
+        this.pi.group.userData.info = INFO.pi;
+        this.group.add(this.pi.group);
         this.createDitoo();
         for (const frame of PICTURE_FRAMES) this.createPictureFrame(frame);
-        this.group.add(new Medal().group);
+        const medal = new Medal();
+        medal.group.userData.info = INFO.medal;
+        this.group.add(medal.group);
         this.group.add(new Chair().group);
         this.createPeripherals();
 
@@ -319,6 +328,7 @@ export default class DeskSetup {
         const frame = new THREE.Group();
         frame.position.copy(config.position);
         frame.rotation.y = config.rotationY;
+        frame.userData.info = config.info;
 
         const { width, height } = config;
         const border = 44;
@@ -401,6 +411,7 @@ export default class DeskSetup {
     update() {
         this.roomLight.update(this.time.delta);
         this.tower.update(this.time.delta);
+        this.pi.update(this.time.elapsed);
         if (this.pixelDisplay) this.pixelDisplay.update(this.time.elapsed);
     }
 }

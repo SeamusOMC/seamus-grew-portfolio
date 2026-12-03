@@ -107,6 +107,8 @@ export default class RoomLight {
         catcher.rotation.x = -Math.PI / 2;
         catcher.position.y = FLOOR_Y + 4;
         catcher.receiveShadow = true;
+        // Hovering looks straight through it
+        catcher.userData.noHit = true;
         this.scene.add(catcher);
 
         // The glow of the screen on the desk, seen once the room is dark
@@ -400,6 +402,10 @@ export default class RoomLight {
             },
             {
                 material: world.decor.bakedModel.material,
+                dark: new THREE.Color(0x343842),
+            },
+            {
+                material: world.decor.mugDecal.material as THREE.MeshBasicMaterial,
                 dark: new THREE.Color(0x343842),
             }
         );

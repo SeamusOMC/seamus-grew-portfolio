@@ -39,7 +39,8 @@ const TIPS: Tip[] = [
         doneOn: 'freeCamToggle',
     },
     {
-        text: 'The medal is from the 2026 Belfast City Marathon, run in aid of Air Ambulance NI.',
+        text: 'Hover over things on the desk to find out more about them.',
+        doneOn: 'hoverInfo',
     },
     {
         text: 'Press Space to lock the view, so the camera stays put when the mouse moves.',
@@ -118,6 +119,9 @@ const Hints: React.FC = () => {
         for (const event of ['darkMode', 'monitorPower', 'freeCamToggle']) {
             UIEventBus.on(event, () => done.current.add(event));
         }
+        UIEventBus.on('hoverInfo', (info: unknown) => {
+            if (info) done.current.add('hoverInfo');
+        });
         UIEventBus.on('shortcut', (key: string) => {
             if (key === 'h') setBoxOpen((open) => !open);
             if (key === 'escape') setBoxOpen(false);
