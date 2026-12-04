@@ -32,7 +32,7 @@ export const INFO = {
     },
     mug: {
         title: 'Coach of the Year',
-        text: 'I\'ve coach youth football teams. Such a joy',
+        text: 'I\'ve coached youth football teams. Such a joy',
     },
     medal: {
         title: 'Belfast City Marathon 2026',
