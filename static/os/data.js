@@ -7,12 +7,11 @@
 window.PORTFOLIO = {
     name: 'Séamus Grew',
     title: 'Software Engineer',
-    tagline: "Software Engineer educated at Queen's University Belfast",
+    tagline: 'Software engineer at LoweConex',
 
     profile: [
-        "Software Engineer educated at Queen's University Belfast with professional experience developing AI-powered applications, enterprise software solutions, cloud-hosted systems and large-scale data processing pipelines.",
-        'Experienced across software engineering, data transformation, full-stack development and AI implementation within both professional and academic environments.',
-        'I thrive in fast-paced environments and enjoy solving complex technical challenges with real-world impact.',
+        'Software engineer at LoweConex, building Java and Spring Boot services and the API test automation behind them.',
+        'Outside work I build and deploy my own web applications, including a booking and payments platform for a coach-hire business and this 3D portfolio, hosted on Cloudflare Workers.',
     ],
 
     // Short facts shown beside the profile
@@ -36,12 +35,15 @@ window.PORTFOLIO = {
     experience: [
         {
             role: 'Software Engineer',
-            company: 'LoweConex',
+            company: 'LoweConex · Conex OS building data platform: over 196,000 devices across nearly 8,000 sites',
             dates: 'October 2025 – Present',
             points: [
-                'Developing AI-powered quality assurance systems for production use',
-                'Building data transformation and validation pipelines for large-scale global datasets',
-                'Contributing across the full software development lifecycle in an enterprise environment',
+                "Took a new API test suite to 77% coverage of a core service's 167 endpoints, exposing two backend defects and fixing a retry filter that hid real server errors in test reports",
+                'Delivered logic that instantly reopens a third-party work order closed while its alarm is still active, and owned its end-to-end test epic, run against a faked webhook',
+                'Built the country and region data model behind a new access-control service: schema migration, entities, eight admin endpoints and a sync endpoint',
+                "Provisioned a dedicated service account on 516 of a retail customer's 575 site controllers by script after a three-controller pilot, cataloguing every failure by cause",
+                'Diagnosed that a “UI only” ticket needed a backend API change, and delivered both',
+                "Wrote the platform's onboarding guide unprompted, mapping every service, data flow, message topic and environment",
             ],
         },
         {
@@ -49,71 +51,40 @@ window.PORTFOLIO = {
             company: 'PwC (Flying Start Technology Internship)',
             dates: '2021 – 2025',
             points: [
-                'Delivered internal software solutions in a global enterprise environment using Agile and Scrum methodologies',
-                'Built and contributed to AI-powered internal applications',
-                'Presented technical updates and project progress to senior stakeholders',
-                'Held leadership roles as Year Representative and Social Committee Chairperson',
+                'Built internal software, including AI applications, in Agile Scrum teams and presented progress to senior stakeholders',
+                'Year Representative and Social Committee chair',
             ],
-        },
-        {
-            role: 'Customer Team Member',
-            company: 'Co-op',
-            dates: 'March 2020 – September 2021',
-            points: ['Supported customers and store operations in a fast-paced retail environment'],
-        },
-        {
-            role: 'Supervisor',
-            company: "Cafolla's Fish & Chip Shop",
-            dates: 'August 2018 – March 2020',
-            points: ['Supervised staff and managed daily operations in a high-pressure service environment'],
         },
     ],
 
     // Optional per project: link: 'https://...'
     projects: [
         {
-            name: 'AI-Powered Internal Applications',
-            description: 'Developed multiple AI-powered internal business applications during professional placements using Agile and Scrum methodologies.',
-            tech: ['AI', 'Agile', 'Scrum'],
+            name: 'Booking platform for a limited company',
+            description:
+                'Coach-trip booking with deposit and balance payments through Stripe Checkout. A PostgreSQL function locks the trip while reserving places, so simultaneous buyers cannot oversell, and integration tests prove it. Payments are confirmed only by signature-verified Stripe webhooks, with automatic refunds if a payment arrives twice or after its places have gone. Staff get a back office with role-based access enforced by row-level security.',
+            tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Supabase', 'Stripe', 'Playwright'],
         },
         {
-            name: 'Cloud-Hosted Multi-Layer Application',
-            description: 'Designed and built a Kubernetes-based, Dockerised cloud application using Python, Flask, C#, .NET and SQL.',
-            tech: ['Kubernetes', 'Docker', 'Python', 'Flask', 'C#', '.NET', 'SQL'],
-        },
-        {
-            name: 'Adaptive Learning Platform',
-            description: 'Worked within a team to develop a React and Django web application providing adaptive quizzes for primary school pupils preparing for transfer tests.',
-            tech: ['React', 'Django'],
-        },
-        {
-            name: 'Dog Care Management System',
-            description: 'Created a bespoke C# and SQL application to digitise and improve database management processes for a dog care company.',
-            tech: ['C#', 'SQL'],
-        },
-        {
-            name: 'Vending Machine Software',
-            description: 'Developed vending machine software within a team of five using Java.',
-            tech: ['Java'],
-        },
-        {
-            name: 'Jukebox Software System',
-            description: 'Extended an MP3 player application into a fully functional jukebox system using Java.',
-            tech: ['Java'],
-        },
-        {
-            name: 'Text Adventure Game',
-            description: 'Collaborated with a team to create a browser-based text adventure game using HTML, CSS and JavaScript.',
-            tech: ['HTML', 'CSS', 'JavaScript'],
+            name: 'Interactive 3D portfolio',
+            description:
+                "You're looking at it: a three.js model of my desk whose monitor runs this desktop. I extended an open-source three.js portfolio (MIT licence) with my own 3D models, desktop interface and controls, and deployed it on Cloudflare Workers.",
+            tech: ['three.js', 'TypeScript', 'React', 'Cloudflare Workers'],
         },
     ],
 
     skills: [
-        { group: 'Languages', items: ['Python', 'Java', 'C#', 'JavaScript', 'SQL', 'HTML/CSS'] },
-        { group: 'Frameworks', items: ['React', 'Django', 'Flask', '.NET'] },
-        { group: 'Cloud / DevOps', items: ['Docker', 'Kubernetes', 'CI/CD', 'Git'] },
-        { group: 'AI / Data', items: ['LLM integration', 'Prompt Engineering', 'Data pipelines', 'Power BI', 'Alteryx'] },
-        { group: 'Methodologies', items: ['Agile', 'Scrum'] },
+        { group: 'Languages', items: ['Java', 'TypeScript', 'JavaScript', 'SQL', 'Python', 'C#'] },
+        {
+            group: 'Backend and data',
+            items: ['Spring Boot', 'JPA', 'Flyway', 'REST', 'OpenAPI', 'PostgreSQL', 'Timescale', 'Redis', 'Kafka', 'Supabase', 'Spring AI (prototype)'],
+        },
+        { group: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'AG Grid', 'three.js'] },
+        { group: 'Testing', items: ['RestAssured', 'Allure', 'Playwright', 'Vitest', 'pgTAP', 'Bruno'] },
+        {
+            group: 'Delivery and platform',
+            items: ['Docker', 'Kubernetes', 'ArgoCD', 'Cloudflare Workers', 'GitHub Actions', 'Bitbucket', 'Git', 'Keycloak', 'LaunchDarkly', 'Stripe'],
+        },
     ],
 
     education: [
@@ -127,10 +98,9 @@ window.PORTFOLIO = {
 
     leadership: [
         'Took part in the 2026 Belfast City Marathon in aid of Air Ambulance NI.',
-        'Raised £2,000 for School Aid Romania through self-organised fundraising initiatives and volunteered on-site supporting local communities.',
-        'Volunteer IT support provider for a local youth outreach organisation.',
-        'Football coach for youth teams.',
-        'Captained football teams from youth to senior level, developing leadership and teamwork skills.',
+        'Raised £2,000 for School Aid Romania through fundraising I organised, then volunteered on site.',
+        'Volunteer IT support for a local youth outreach organisation.',
+        'Youth football coach, having captained teams from youth to senior level.',
     ],
 
     interests: [
@@ -145,7 +115,7 @@ window.PORTFOLIO = {
     envFile: [
         '# Oi! What are you searching for?',
         '# Nothing to see here. Nice try though.',
-        
+
     ],
 
     // The "My Setup" window appears once this list has entries, for example:
